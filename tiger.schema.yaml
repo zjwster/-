@@ -1,0 +1,245 @@
+# Rime schema
+# encoding: utf-8
+
+schema:
+  author:
+    - {}
+  dependencies:
+    - core2022   #自定义字集工具方案
+    - PY_c       # 拼音方案
+    - easy_english # 英文
+  description: |
+    虎码官方单字
+    修改版：输入4个字母自动反查，或使用 ` 引导拼音反查。
+  name: "虎码官方单字"
+  schema_id: tiger
+  version: 0.9.7 # 版本号增加
+
+
+switches: # 0 默认关，1 默认开
+  - name: ascii_mode
+    reset: 0
+    states: [ 中文, 西文 ]   #中英文状态
+  - name: extended_char   #自定义字集
+    reset: 1
+    states: [ 全字集 , 常用字 ]
+  - name: pinyin   #拼音滤镜
+    reset: 0
+    states: [ 拼, pīn ]
+  - name: emoji_cn   #emoji滤镜
+    reset: 0
+    states: [ 🈚, 🈶 ]
+  - name: chaifen
+    reset: 1 
+    states: [ 拆隐, 拆显 ]
+  - name: simplification   #简转繁滤镜
+    reset: 0
+    states: [ 简中, 繁中 ]
+  - options: [_keyboard_default, _keyboard_defaultbk, _keyboard_defaultwk]
+    reset: 0
+    states: [ 有刻, 半刻, 无刻 ]
+  - name: charset_comment_filter   #字符集提示
+    reset: 0   
+    states: [ U区关, U区开 ]
+  - name: udpf_switch
+    reset: 0
+    states: [ U编关, U编开]
+  - name: ascii_punct
+    reset: 0
+    states: [ 。，, ．， ]
+  - options: [_keyboard_default, _keyboard_defaultzj]
+    reset: 0
+    states: [ 助记关, 助记开 ]
+  - name: full_shape
+    reset: 0
+    states: [ 半角, 全角 ]
+
+engine:
+  processors:
+    - ascii_composer
+    - recognizer
+    - key_binder
+    - speller
+    - punctuator
+    - lua_processor@exe_processor #exe启动器
+    - selector
+    - navigator
+    - express_editor #计算
+  segmentors:   # 分段
+    - ascii_segmentor
+    - matcher
+    - affix_segmentor@easy_english
+    - abc_segmentor
+    - punct_segmentor
+    - fallback_segmentor
+  translators:
+    - punct_translator
+    - reverse_lookup_translator # 拼音反查
+    - table_translator
+    - table_translator@easy_english # 临时英文
+    - table_translator@custom_phrase     # 自定义短语 custom_phrase_double.txt
+    - history_translator@historyDM # 重复上屏 电脑
+    - history_translator@historyDM2 # 重复上屏 电脑2
+    - history_translator@historyDM3 # 重复上屏 电脑3
+    - history_translator@historySJ # 重复上屏 手机
+    - lua_translator@number_translator # 数字转大写
+    - lua_translator@calculator_translator # 简易计算器
+    - lua_translator@shijian2_translator # 高级时间
+
+
+  filters:
+    - lua_filter@core2022   #自定义字集过滤lua；放在最上面完美解决简繁滤镜出错的问题
+    - simplifier@simplification   #简繁滤镜
+    - simplifier@pinyin #拼音滤鏡
+    - simplifier@chaifen #拆分滤鏡
+    - simplifier@emoji_cn #表情滤鏡
+    - lua_filter@charset_comment_filter #Unicode分区提示滤镜
+    - lua_filter@lua_unicode_display_filter #Unicode编码显示
+    - uniquifier #过滤重复
+
+speller:
+  auto_clear: max_length # 3种选择， manual|auto|max_length 空码按下一键确认清屏|空码自动清|达到最长码时后码顶上清屏
+  auto_select: true
+  max_code_length: 40
+  alphabet: "[;'zyxwvutsrqponmlkjihgfedcba]"
+  auto_select_pattern: ^;\w+ #自动上屏规则   对 [;] 引导的编码实行候选唯一自动上屏
+
+translator:
+  dictionary: tiger
+  enable_charset_filter: false
+  enable_encoder: false
+  enable_sentence: false
+  encode_commit_history: false
+  enable_user_dict: false
+  enable_completion: false # 编码提示 true 开启   false 关闭
+  comment_format:   #提示码自定义
+    - "xform/~/ /" #去掉编码提示前的~号
+
+# 拼音反查
+reverse_lookup:
+  dictionary: PY_c
+  prefix: "`"
+  tips: "〔拼音〕"
+  preedit_format:
+    - "xform/([nl])v/$1ü/"
+    - "xform/([nl])ue/$1üe/"
+    - "xform/([jqxy])v/$1u/"
+  comment_format:
+    - "xform/^/ /"
+
+key_binder:
+  bindings:
+    - { accept: semicolon, send: 2, when: has_menu } # 分号次选
+    - { when: has_menu, accept: apostrophe, send: 3 } # 恢复三选功能
+    - { when: composing, accept: Tab, send: Escape } # tab清屏
+    - { when: has_menu, accept: minus, send: Page_Up } # - 向后翻页
+    - { when: has_menu, accept: equal, send: Page_Down } # = 向前翻页
+    - { accept: "Control+o", toggle: simplification, when: composing }   # 简繁开关
+    - { accept: "Control+p", toggle: pinyin, when: composing }   # PC 拼音开关
+    - { accept: "Control+i", toggle: emoji_cn, when: composing }   # PC emoji开关
+    - { accept: "Control+u", toggle: charset_comment_filter, when: composing }   # PC Unicode分区开关
+    - { accept: "Control+y", toggle: udpf_switch, when: composing }   #PC Unicode编码开关
+    - { accept: "Control+h", toggle: extended_char, when: composing } # PC 自定字集开关
+    - { accept: "Control+Shift+H", toggle: extended_char, when: composing } # PC 自定字集开关2
+    - { accept: "Control+j", toggle: chaifen, when: composing } # PC 拆分滤镜开关
+    - { when: has_menu, accept: Right, send: Down } # 右方向键 向后移动焦点
+    - { when: has_menu, accept: Left, send: Up } # 左方向键 向前移动焦点
+    - { when: always, accept: "Control+period" , toggle: ascii_punct } # 中英标点切换
+
+recognizer:
+  import_preset: default
+  patterns:
+    punct: "^/([0-9]0?|[A-Za-z]+)$"
+    easy_english: "^'[a-zA-Z]+$" # 使用 ' 引导 easy_english。修正：将 .* 改为 [a-zA-Z]+ 以确保翻页键正常工作。
+    # 【核心修正】
+    # 将 `[a-z].*` 修改为 `[a-z]+`，避免 `.`（匹配任意字符）匹配到翻页键 `-` 和 `=`。
+    # 这样可以防止翻页键被错误地识别为拼音编码的一部分，从而确保其作为翻页指令被正确处理。
+    reverse_lookup: "^(?:[a-z]{4,}|`[a-z]+)$"
+    expression: "^=.*$"
+
+historySJ:
+  input: 'z'
+  size: 1
+  initial_quality: 0
+
+historyDM:
+  input: "["
+  size: 1
+  initial_quality: 999
+
+historyDM2: 
+  input: "'"
+  size: 1
+  initial_quality: -999
+
+historyDM3:
+  input: "]"
+  size: 1
+  initial_quality: 999
+
+simplification:
+  opencc_config: st_tu.json
+  option_name: simplification
+  tips: all
+
+pinyin:
+  opencc_config: pinyin.json
+  option_name: pinyin
+  show_in_comment: true
+  comment_format:
+    - 'xform/&nbsp;/ /'
+  tips: char
+  tags:
+    - abc
+    - tiger
+    - tigress
+
+emoji_cn:
+  opencc_config: emoji.json
+  option_name: emoji_cn
+  tips: all
+
+# 临时英文
+easy_english:
+  dictionary: easy_english
+  prefix: "'"
+  tag: easy_english
+  tips: 〔En〕
+  enable_completion: true
+  enable_sentence: false
+  initial_quality: -1
+  preedit_format:
+    - "xlit|_| |"
+  comment_format: 
+    - "xform/~/ /"
+
+chaifen:
+  opencc_config: hu_cf.json
+  option_name: chaifen
+  show_in_comment: true 
+  comment_format:      
+    - "xform/&nbsp;/ /"
+  tags:     
+    - abc
+    - tiger
+    - tigress
+    - reverse_lookup
+  tips: all
+
+punctuator:
+  import_preset: symbols
+  # --- 新增修改 ---
+  # 在中文模式下，让 Shift + <, Shift + >, Shift + ~ 直接上屏对应的半角符号 < > ~
+  # 这样可以覆盖默认的 `《` 和 `》` 等行为。
+  half_shape:
+    "<": "<"
+    ">": ">"
+    "~": "~"
+
+custom_phrase:
+  dictionary: ""
+  user_dict: custom_phrase_double
+  db_class: stabledb
+  enable_completion: false
+  enable_sentence: false
+  initial_quality: -1
