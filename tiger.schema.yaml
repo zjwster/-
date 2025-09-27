@@ -5,8 +5,8 @@ schema:
   author:
     - {}
   dependencies:
-    - core2022   #自定义字集工具方案
-    - PY_c       # 拼音方案
+    - core2022 #自定义字集工具方案
+    - PY_c     # 拼音方案
     - easy_english # 英文
   description: |
     虎码官方单字
@@ -15,31 +15,30 @@ schema:
   schema_id: tiger
   version: 0.9.7 # 版本号增加
 
-
 switches: # 0 默认关，1 默认开
   - name: ascii_mode
     reset: 0
-    states: [ 中文, 西文 ]   #中英文状态
-  - name: extended_char   #自定义字集
+    states: [ 中文, 西文 ] #中英文状态
+  - name: extended_char #自定义字集
     reset: 1
-    states: [ 全字集 , 常用字 ]
-  - name: pinyin   #拼音滤镜
+    states: [ 全字集, 常用字 ]
+  - name: pinyin #拼音滤镜
     reset: 0
     states: [ 拼, pīn ]
-  - name: emoji_cn   #emoji滤镜
+  - name: emoji_cn #emoji滤镜
     reset: 0
     states: [ 🈚, 🈶 ]
   - name: chaifen
-    reset: 1 
+    reset: 1
     states: [ 拆隐, 拆显 ]
-  - name: simplification   #简转繁滤镜
+  - name: simplification #简转繁滤镜
     reset: 0
     states: [ 简中, 繁中 ]
   - options: [_keyboard_default, _keyboard_defaultbk, _keyboard_defaultwk]
     reset: 0
     states: [ 有刻, 半刻, 无刻 ]
-  - name: charset_comment_filter   #字符集提示
-    reset: 0   
+  - name: charset_comment_filter #字符集提示
+    reset: 0
     states: [ U区关, U区开 ]
   - name: udpf_switch
     reset: 0
@@ -65,7 +64,7 @@ engine:
     - selector
     - navigator
     - express_editor #计算
-  segmentors:   # 分段
+  segmentors: # 分段
     - ascii_segmentor
     - matcher
     - affix_segmentor@easy_english
@@ -77,7 +76,7 @@ engine:
     - reverse_lookup_translator # 拼音反查
     - table_translator
     - table_translator@easy_english # 临时英文
-    - table_translator@custom_phrase     # 自定义短语 custom_phrase_double.txt
+    - table_translator@custom_phrase  # 自定义短语 custom_phrase_double.txt
     - history_translator@historyDM # 重复上屏 电脑
     - history_translator@historyDM2 # 重复上屏 电脑2
     - history_translator@historyDM3 # 重复上屏 电脑3
@@ -85,11 +84,10 @@ engine:
     - lua_translator@number_translator # 数字转大写
     - lua_translator@calculator_translator # 简易计算器
     - lua_translator@shijian2_translator # 高级时间
-
-
+    - lua_translator@date_translator # 高级时间
   filters:
-    - lua_filter@core2022   #自定义字集过滤lua；放在最上面完美解决简繁滤镜出错的问题
-    - simplifier@simplification   #简繁滤镜
+    - lua_filter@core2022 #自定义字集过滤lua；放在最上面完美解决简繁滤镜出错的问题
+    - simplifier@simplification #简繁滤镜
     - simplifier@pinyin #拼音滤鏡
     - simplifier@chaifen #拆分滤鏡
     - simplifier@emoji_cn #表情滤鏡
@@ -97,12 +95,19 @@ engine:
     - lua_filter@lua_unicode_display_filter #Unicode编码显示
     - uniquifier #过滤重复
 
+date_translator:
+  date: date      # 日期： 2022-11-29
+  time: time      # 时间： 18:13
+  week: week      # 星期： 星期二
+  datetime: datetime  # ISO 8601： 2022-11-29T18:13:11+08:00
+  timestamp: timestamp # 时间戳： 1669716794
+
 speller:
   auto_clear: max_length # 3种选择， manual|auto|max_length 空码按下一键确认清屏|空码自动清|达到最长码时后码顶上清屏
   auto_select: true
   max_code_length: 40
   alphabet: "[;'zyxwvutsrqponmlkjihgfedcba]"
-  auto_select_pattern: ^;\w+ #自动上屏规则   对 [;] 引导的编码实行候选唯一自动上屏
+  auto_select_pattern: ^;\w+ #自动上屏规则 对 [;] 引导的编码实行候选唯一自动上屏
 
 translator:
   dictionary: tiger
@@ -111,8 +116,8 @@ translator:
   enable_sentence: false
   encode_commit_history: false
   enable_user_dict: false
-  enable_completion: false # 编码提示 true 开启   false 关闭
-  comment_format:   #提示码自定义
+  enable_completion: false # 编码提示 true 开启 false 关闭
+  comment_format: #提示码自定义
     - "xform/~/ /" #去掉编码提示前的~号
 
 # 拼音反查
@@ -134,11 +139,11 @@ key_binder:
     - { when: composing, accept: Tab, send: Escape } # tab清屏
     - { when: has_menu, accept: minus, send: Page_Up } # - 向后翻页
     - { when: has_menu, accept: equal, send: Page_Down } # = 向前翻页
-    - { accept: "Control+o", toggle: simplification, when: composing }   # 简繁开关
-    - { accept: "Control+p", toggle: pinyin, when: composing }   # PC 拼音开关
-    - { accept: "Control+i", toggle: emoji_cn, when: composing }   # PC emoji开关
-    - { accept: "Control+u", toggle: charset_comment_filter, when: composing }   # PC Unicode分区开关
-    - { accept: "Control+y", toggle: udpf_switch, when: composing }   #PC Unicode编码开关
+    - { accept: "Control+o", toggle: simplification, when: composing } # 简繁开关
+    - { accept: "Control+p", toggle: pinyin, when: composing } # PC 拼音开关
+    - { accept: "Control+i", toggle: emoji_cn, when: composing } # PC emoji开关
+    - { accept: "Control+u", toggle: charset_comment_filter, when: composing } # PC Unicode分区开关
+    - { accept: "Control+y", toggle: udpf_switch, when: composing } #PC Unicode编码开关
     - { accept: "Control+h", toggle: extended_char, when: composing } # PC 自定字集开关
     - { accept: "Control+Shift+H", toggle: extended_char, when: composing } # PC 自定字集开关2
     - { accept: "Control+j", toggle: chaifen, when: composing } # PC 拆分滤镜开关
@@ -167,7 +172,7 @@ historyDM:
   size: 1
   initial_quality: 999
 
-historyDM2: 
+historyDM2:
   input: "'"
   size: 1
   initial_quality: -999
@@ -210,16 +215,16 @@ easy_english:
   initial_quality: -1
   preedit_format:
     - "xlit|_| |"
-  comment_format: 
+  comment_format:
     - "xform/~/ /"
 
 chaifen:
   opencc_config: hu_cf.json
   option_name: chaifen
-  show_in_comment: true 
-  comment_format:      
+  show_in_comment: true
+  comment_format:
     - "xform/&nbsp;/ /"
-  tags:     
+  tags:
     - abc
     - tiger
     - tigress
